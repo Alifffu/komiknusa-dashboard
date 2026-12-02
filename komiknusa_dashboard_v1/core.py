@@ -16,6 +16,8 @@ ACCENT = "#f08a4b"
 GREEN = "#2f9e6e"
 RED = "#d6485f"
 AMBER = "#e0a21b"
+INK = "#0B1C30"
+MUTED = "#445066"
 
 # ------------------------------------------------------------------ database
 def _cfg():
@@ -57,6 +59,12 @@ def load():
         dq=q("select dimension, rule_name, rows_checked, rows_failed, metric_pct, status, action_taken from mart.mv_data_quality"),
     )
 
+def titles():
+    return q("select item_type, score, members, genres, demographics from mart.mv_title_detail")
+
+def genre_split(s):
+    return [g.strip() for g in (s or "").split(";") if g.strip()]
+
 # ------------------------------------------------------------------ format
 def n(v):
     return "-" if v is None else f"{int(round(v)):,}".replace(",", ".")
@@ -78,41 +86,62 @@ def pct(v, d=1):
 # ------------------------------------------------------------------ tampilan
 CSS = f"""
 <style>
-html, body, [class*="css"] {{ font-family: 'Segoe UI', Inter, system-ui, sans-serif; }}
-.block-container {{ padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1280px; }}
+@import url('https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap');
+:root {{ color-scheme: light; }}
+html, body, [class*="css"], .stApp {{ font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif; color:{INK}; }}
+.stApp {{ background:#f3f6fc; }}
+.block-container {{ padding-top: 2rem; padding-bottom: 3rem; max-width: 1360px; }}
 header[data-testid="stHeader"] {{ background: transparent; }}
-section[data-testid="stSidebar"] {{ background: #f3f6fc; border-right: 1px solid #e1e8f6; }}
-.hero {{ display:flex; justify-content:space-between; align-items:center; gap:24px; padding:30px 36px; margin-bottom:22px;
-  border-radius:22px; background: linear-gradient(120deg, {BLUE_DARK} 0%, {BLUE} 55%, #4a6fc4 100%); color:#fff; overflow:hidden; }}
-.hero h1 {{ color:#fff; font-size:2.1rem; line-height:1.15; margin:0 0 8px 0; padding:0; font-weight:750; }}
-.hero p {{ color:#e3eafb; margin:0; font-size:1.02rem; max-width:640px; line-height:1.5; }}
-.hero .tag {{ display:inline-block; background:rgba(255,255,255,.18); color:#fff; border-radius:999px; padding:3px 12px; font-size:.74rem; letter-spacing:.06em; font-weight:700; margin-bottom:12px; }}
-.hero svg {{ flex:0 0 auto; opacity:.95; }}
-.kgrid {{ display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:16px; margin-bottom:22px; }}
-.kcard {{ background:#fff; border:1px solid #dfe6f5; border-radius:18px; padding:18px 20px; box-shadow:0 1px 2px rgba(30,50,110,.04); }}
-.kcard.hl {{ background:#eef3fd; border-color:#c9d7f3; }}
-.khead {{ display:flex; align-items:center; gap:8px; color:#51608a; font-size:.88rem; font-weight:600; }}
-.dot {{ width:10px; height:10px; border-radius:50%; display:inline-block; }}
-.kval {{ font-size:2rem; font-weight:760; color:#14204a; margin:10px 0 2px 0; line-height:1.1; }}
-.ksub {{ color:#6a7699; font-size:.84rem; }}
-.ptitle {{ font-size:1.08rem; font-weight:700; color:#14204a; margin:2px 0 2px 0; }}
-.psub {{ color:#6a7699; font-size:.86rem; margin-bottom:6px; }}
-div[data-testid="stVerticalBlockBorderWrapper"] {{ border-radius:18px; border-color:#dfe6f5; background:#fff; }}
-.callout {{ background:#eef3fd; border-left:4px solid {BLUE}; border-radius:10px; padding:12px 16px; color:#1c2a5a; font-size:.94rem; margin:6px 0 16px 0; line-height:1.5; }}
-.tbl-wrap {{ overflow-x:auto; border:1px solid #e1e8f6; border-radius:14px; }}
-table.tbl {{ border-collapse:collapse; width:100%; font-size:.86rem; }}
-table.tbl th {{ background:#f3f6fc; color:#41507a; text-align:left; padding:10px 12px; font-weight:650; white-space:nowrap; }}
-table.tbl td {{ padding:9px 12px; border-top:1px solid #edf1fa; color:#1c2540; vertical-align:top; }}
+section[data-testid="stSidebar"] {{ background:#eef3fc; border-right:1px solid #d5dff2; }}
+section[data-testid="stSidebar"] a[aria-current="page"], section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] {{
+  background:{BLUE} !important; border-radius:12px; }}
+section[data-testid="stSidebar"] a[aria-current="page"] *, section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] * {{
+  color:#ffffff !important; font-weight:600; }}
+section[data-testid="stSidebar"] a {{ border-radius:12px; }}
+h1, h2, h3 {{ font-family:'Wix Madefor Display','Instrument Sans',sans-serif; color:{BLUE_DARK}; }}
+.hero {{ display:flex; justify-content:space-between; align-items:center; gap:24px; padding:26px 32px; margin-bottom:20px;
+  border-radius:20px; background:#ffffff; border:1px solid #d5dff2; }}
+.hero .tag {{ display:block; color:{BLUE}; font-size:.78rem; font-weight:600; letter-spacing:.2px; margin-bottom:6px; }}
+.hero h1 {{ font-size:1.7rem; line-height:1.2; margin:0 0 8px 0; padding:0; font-weight:700; letter-spacing:-.25px; color:{BLUE_DARK}; }}
+.hero p {{ color:{MUTED}; margin:0; font-size:.95rem; max-width:680px; line-height:1.5; }}
+.hero svg {{ flex:0 0 auto; }}
+.kgrid {{ display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:16px; margin-bottom:20px; }}
+.kcard {{ background:#fff; border:1px solid #d5dff2; border-radius:16px; padding:18px 20px; }}
+.kcard.hl {{ background:#eef3fc; border-color:#b9c9ee; }}
+.khead {{ display:flex; align-items:center; gap:8px; color:{MUTED}; font-size:.8rem; font-weight:600; letter-spacing:.2px; }}
+.dot {{ width:10px; height:10px; border-radius:50%; display:inline-block; flex:0 0 auto; }}
+.kval {{ font-family:'Wix Madefor Display','Instrument Sans',sans-serif; font-size:1.9rem; font-weight:700; color:{INK};
+  margin:10px 0 2px 0; line-height:1.15; letter-spacing:-.5px; font-variant-numeric: tabular-nums; }}
+.ksub {{ color:{MUTED}; font-size:.82rem; }}
+.ptitle {{ font-family:'Wix Madefor Display','Instrument Sans',sans-serif; font-size:1.1rem; font-weight:600; color:{BLUE_DARK}; margin:2px 0 2px 0; }}
+.psub {{ color:{MUTED}; font-size:.84rem; margin-bottom:8px; }}
+div[data-testid="stVerticalBlockBorderWrapper"] {{ border-radius:16px; border-color:#d5dff2; background:#fff; }}
+.callout {{ background:#e6eefb; border-left:4px solid {BLUE}; border-radius:12px; padding:12px 16px; color:{BLUE_DARK}; font-size:.92rem; margin:4px 0 18px 0; line-height:1.5; }}
+.tbl-wrap {{ overflow-x:auto; border:1px solid #d5dff2; border-radius:12px; background:#fff; }}
+table.tbl {{ border-collapse:collapse; width:100%; font-size:.85rem; background:#fff; }}
+table.tbl th {{ background:#eef3fc; color:{MUTED}; text-align:left; padding:10px 12px; font-weight:600; white-space:nowrap; }}
+table.tbl td {{ padding:9px 12px; border-top:1px solid #e6edf9; color:{INK}; vertical-align:top; background:#fff; }}
 table.tbl td.num, table.tbl th.num {{ text-align:right; font-variant-numeric: tabular-nums; }}
+table.tbl td.c, table.tbl th.c {{ text-align:center; }}
 .badge {{ display:inline-block; padding:2px 10px; border-radius:999px; font-size:.74rem; font-weight:700; }}
-.b-ok {{ background:#dff3ea; color:#17734f; }} .b-warn {{ background:#fdf0d2; color:#8a6000; }}
-.b-bad {{ background:#fbe0e5; color:#a3283e; }} .b-info {{ background:#dbe4f7; color:#1d3573; }}
-.side-card {{ background:#fff; border:1px solid #dfe6f5; border-radius:14px; padding:14px 16px; font-size:.84rem; color:#41507a; margin-top:18px; line-height:1.45; }}
-.side-card b {{ color:#14204a; }}
+.b-ok {{ background:#dff5eb; color:#0d5738; }} .b-warn {{ background:#fdf3d7; color:#614200; }}
+.b-bad {{ background:#fbe4e8; color:#8c1d31; }} .b-info {{ background:#dbe4f7; color:{BLUE_DARK}; }}
+.b-orange {{ background:#ffede5; color:#7a3606; }}
+.side-card {{ background:#fff; border:1px solid #d5dff2; border-radius:14px; padding:14px 16px; font-size:.82rem; color:{MUTED}; margin-top:18px; line-height:1.5; }}
+.side-card b {{ color:{BLUE_DARK}; }}
+.side-title {{ display:flex; align-items:center; gap:8px; font-size:.82rem; font-weight:700; color:{BLUE_DARK}; margin:8px 0 6px 0; }}
+.flow {{ display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; margin-bottom:20px; }}
+.step {{ background:#fff; border:1px solid #d5dff2; border-radius:16px; padding:18px 20px; }}
+.step .num {{ display:inline-block; background:{BLUE}; color:#fff; border-radius:999px; font-size:.75rem; font-weight:700; padding:2px 10px; margin-bottom:8px; }}
+.step h4 {{ margin:0 0 2px 0; color:{BLUE_DARK}; font-family:'Wix Madefor Display',sans-serif; font-size:1rem; }}
+.step small {{ color:{BLUE}; font-weight:600; }}
+.step p {{ margin:8px 0 0 0; color:{MUTED}; font-size:.86rem; line-height:1.5; }}
+.legend {{ display:flex; align-items:center; gap:8px; color:{MUTED}; font-size:.78rem; margin-top:8px; }}
+.legend .bar {{ width:120px; height:10px; border-radius:6px; background:linear-gradient(90deg,#f3f6fc,{BLUE}); border:1px solid #d5dff2; }}
 </style>
 """
 
-HERO_ART = """<svg width="190" height="120" viewBox="0 0 190 120" fill="none"><rect x="6" y="10" width="84" height="100" rx="10" fill="#ffffff" fill-opacity=".16"/><rect x="100" y="10" width="84" height="46" rx="10" fill="#ffffff" fill-opacity=".26"/><rect x="100" y="64" width="40" height="46" rx="10" fill="#ffffff" fill-opacity=".2"/><rect x="144" y="64" width="40" height="46" rx="10" fill="#ffffff" fill-opacity=".34"/><path d="M26 44h44M26 60h44M26 76h28" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/><path d="M118 33h48" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"/><circle cx="162" cy="87" r="9" fill="#fff" fill-opacity=".75"/></svg>"""
+HERO_ART = """<svg width="150" height="96" viewBox="0 0 150 96" fill="none"><rect x="2" y="4" width="60" height="88" rx="14" fill="#dbe4f7" stroke="#6f8ed0" stroke-width="2"/><circle cx="32" cy="34" r="9" fill="#2e51a2"/><rect x="16" y="52" width="32" height="6" rx="3" fill="#6f8ed0"/><rect x="16" y="64" width="22" height="6" rx="3" fill="#6f8ed0"/><rect x="70" y="4" width="46" height="34" rx="12" fill="#2e51a2"/><rect x="70" y="46" width="46" height="46" rx="12" fill="#eef3fc" stroke="#dbe4f7" stroke-width="2"/><rect x="122" y="4" width="26" height="88" rx="12" fill="#ffede5" stroke="#f08a4b" stroke-width="2"/><circle cx="135" cy="48" r="8" fill="#f08a4b"/></svg>"""
 
 def inject_css():
     st.markdown(CSS, unsafe_allow_html=True)
@@ -132,19 +161,24 @@ def kpi_cards(items):
 def panel_title(title, sub=""):
     st.markdown(f'<div class="ptitle">{html.escape(title)}</div><div class="psub">{html.escape(sub)}</div>', unsafe_allow_html=True)
 
+def sidebar_title(label):
+    st.sidebar.markdown(f'<div class="side-title">{html.escape(label)}</div>', unsafe_allow_html=True)
+
 def callout(text_):
     st.markdown(f'<div class="callout">{text_}</div>', unsafe_allow_html=True)
 
-BADGE = {"PASS": "b-ok", "WARN": "b-warn", "FAIL": "b-bad", "COMPLETED": "b-ok", "ONGOING": "b-info", "HIATUS": "b-warn"}
+BADGE = {"PASS": "b-ok", "WARN": "b-warn", "FAIL": "b-bad", "COMPLETED": "b-ok", "ONGOING": "b-info", "HIATUS": "b-warn",
+         "Webtoon": "b-orange", "MAL": "b-info", "Seimbang": "b-ok"}
 
 def table(rows, cols, max_height=460):
-    """cols: list of (key, header, kind) dengan kind: text | int | dec | compact | badge."""
+    """cols: list of (key, header, kind): text | int | dec | compact | badge | center."""
     if not rows:
         st.info("Tidak ada data untuk filter ini.")
         return
     h = '<div class="tbl-wrap" style="max-height:%dpx; overflow-y:auto"><table class="tbl"><tr>' % max_height
     for _, head, kind in cols:
-        h += f'<th class="{"num" if kind in ("int", "dec", "compact") else ""}">{html.escape(head)}</th>'
+        cls = "num" if kind in ("int", "dec", "compact") else ("c" if kind in ("badge", "center") else "")
+        h += f'<th class="{cls}">{html.escape(head)}</th>'
     h += "</tr>"
     for r in rows:
         h += "<tr>"
@@ -154,7 +188,8 @@ def table(rows, cols, max_height=460):
             elif kind == "dec": c, cls = dec(v), "num"
             elif kind == "compact": c, cls = compact(v), "num"
             elif kind == "badge":
-                c, cls = (f'<span class="badge {BADGE.get(str(v), "b-info")}">{html.escape(str(v))}</span>' if v else "-"), ""
+                c, cls = (f'<span class="badge {BADGE.get(str(v), "b-info")}">{html.escape(str(v))}</span>' if v else "-"), "c"
+            elif kind == "center": c, cls = html.escape("-" if v is None else str(v)), "c"
             else: c, cls = html.escape("-" if v is None else str(v)), ""
             h += f'<td class="{cls}">{c}</td>'
         h += "</tr>"
@@ -162,13 +197,24 @@ def table(rows, cols, max_height=460):
 
 def style_fig(fig, height=380):
     fig.update_layout(height=height, margin=dict(l=8, r=8, t=8, b=8), paper_bgcolor="rgba(0,0,0,0)",
-                      plot_bgcolor="rgba(0,0,0,0)", font=dict(family="Segoe UI, Inter, sans-serif", color="#41507a", size=12),
+                      plot_bgcolor="rgba(0,0,0,0)", font=dict(family="Instrument Sans, Segoe UI, sans-serif", color=MUTED, size=12),
                       legend=dict(orientation="h", y=1.08, x=0))
-    fig.update_xaxes(gridcolor="#edf1fa", zeroline=False)
-    fig.update_yaxes(gridcolor="#edf1fa", zeroline=False)
+    fig.update_xaxes(gridcolor="#e6edf9", zeroline=False)
+    fig.update_yaxes(gridcolor="#e6edf9", zeroline=False)
     return fig
 
-def hbar(labels, values, height=380, color=BLUE, hover="%{y}: %{x:,.0f}"):
-    fig = go.Figure(go.Bar(x=values, y=labels, orientation="h", marker=dict(color=color, cornerradius=6), hovertemplate=hover + "<extra></extra>"))
+def hbar(labels, values, height=380, color=BLUE, fmt=compact):
+    fig = go.Figure(go.Bar(x=values, y=labels, orientation="h", marker=dict(color=color, cornerradius=6),
+                           text=[fmt(v) for v in values], textposition="outside", cliponaxis=False,
+                           hovertemplate="%{y}: %{text}<extra></extra>"))
     fig.update_yaxes(autorange="reversed")
+    fig.update_xaxes(showticklabels=False, showgrid=False)
+    fig.update_layout(margin=dict(l=8, r=24, t=8, b=8))
+    mx = max([v or 0 for v in values] or [1]) or 1
+    fig.update_xaxes(range=[0, mx * 1.4])
     return style_fig(fig, height)
+
+def heat_color(t):
+    a, b = (243, 246, 252), (46, 81, 162)
+    rgb = tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+    return "rgb(%d,%d,%d)" % rgb, ("#ffffff" if t > 0.5 else INK)
