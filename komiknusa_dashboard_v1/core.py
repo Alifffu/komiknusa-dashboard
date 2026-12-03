@@ -62,6 +62,14 @@ def load():
 def titles():
     return q("select item_type, score, members, genres, demographics from mart.mv_title_detail")
 
+def last_update():
+    """Waktu ETL sukses terakhir (WITA); None bila view belum dibuat."""
+    try:
+        r = q("select diperbarui_wita from mart.v_etl_terakhir")
+        return r[0]["diperbarui_wita"] if r else None
+    except Exception:
+        return None
+
 def genre_split(s):
     return [g.strip() for g in (s or "").split(";") if g.strip()]
 
@@ -136,6 +144,9 @@ table.tbl td.c, table.tbl th.c {{ text-align:center; }}
 .step h4 {{ margin:0 0 2px 0; color:{BLUE_DARK}; font-family:'Wix Madefor Display',sans-serif; font-size:1rem; }}
 .step small {{ color:{BLUE}; font-weight:600; }}
 .step p {{ margin:8px 0 0 0; color:{MUTED}; font-size:.86rem; line-height:1.5; }}
+.upd {{ display:flex; justify-content:flex-end; margin:-6px 0 12px 0; }}
+.upd span {{ display:inline-flex; align-items:center; gap:8px; background:#e6eefb; color:{BLUE_DARK}; border-radius:999px; padding:6px 14px; font-size:.82rem; font-weight:600; }}
+.upd svg {{ width:16px; height:16px; }}
 .legend {{ display:flex; align-items:center; gap:8px; color:{MUTED}; font-size:.78rem; margin-top:8px; }}
 .legend .bar {{ width:120px; height:10px; border-radius:6px; background:linear-gradient(90deg,#f3f6fc,{BLUE}); border:1px solid #d5dff2; }}
 </style>

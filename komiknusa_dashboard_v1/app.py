@@ -4,7 +4,7 @@ import streamlit as st
 
 st.set_page_config(page_title="KomikNusa", page_icon=":material/menu_book:", layout="wide")
 
-from core import inject_css, q
+from core import inject_css, q, last_update
 from views import ringkasan, genre, platform, kandidat, kualitas, kamus
 
 inject_css()
@@ -19,6 +19,10 @@ pages = [
     st.Page(kamus.render, title="Kamus KPI dan Data", icon=":material/database:", url_path="kamus"),
 ]
 nav = st.navigation(pages)
+ts = last_update()
+if ts:
+    st.markdown('<div class="upd"><span><svg viewBox="0 0 24 24" fill="none" stroke="#1d3573" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+                f'Data diperbarui {ts.strftime("%d/%m/%Y %H:%M")} WITA</span></div>', unsafe_allow_html=True)
 nav.run()
 
 k = q("select total_titles, total_webtoon from mart.mv_overview_kpi")[0]

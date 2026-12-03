@@ -1,0 +1,41 @@
+import streamlit as st
+from core import *
+
+def render():
+    d = load(); k = d["kpi"]; gp = d["gp"]
+    sidebar_title("Filter halaman ini")
+    scope = st.sidebar.selectbox("Cakupan katalog", ["Semua judul (MAL)", "Hanya manhwa", "Hanya manga"])
+    metric = st.sidebar.selectbox("Metrik peringkat genre", ["Total members", "Jumlah judul"])
+    hero("Halaman 1 • Ringkasan Eksekutif", "Pasar Komik dan Peluang Lisensi Manhwa",
+         "Gambaran umum katalog MyAnimeList dan Webtoon Originals untuk memprioritaskan judul manhwa berpotensi tinggi di KomikNusa.")
+    kpi_cards([
+        ("Total Judul MAL", n(k["total_titles"]), "Manga dan manhwa", BLUE, False),
+        ("Total Manhwa", n(k["total_manhwa"]), f"{pct(k['total_manhwa']/k['total_titles'])} dari katalog MAL", BLUE_MID, False),
+        ("Manhwa di Webtoon", n(k["manhwa_in_webtoon"]), f"{pct(k['manhwa_in_webtoon']/k['total_manhwa'])} dari manhwa (estimasi)", ACCENT, True),
+        ("Rata-rata Score", dec(k["avg_score"]), "Skala 0 sampai 10", GREEN, False),
+        ("Total Members", compact(k["total_members"]), "Akumulasi pembaca MAL", AMBER, False),
+    ])
+    top_mal = max(gp, key=lambda r: r["mal_members"] or 0)
+    top_wt = max(gp, key=lambda r: r["webtoon_subscribers"] or 0)
+    callout(f"<b>Insight Utama:</b> {top_mal['genre_name']} adalah genre terpopuler di MAL ({compact(top_mal['mal_members'])} members), "
+            f"sedangkan di Webtoon genre dengan subscriber terbanyak adalah {top_wt['genre_name']} ({compact(top_wt['webtoon_subscribers'])} subscriber).")
+
+    rows = titles()
+    if scope == "Hanya manhwa": rows = [r for r in rows if r["item_type"] == "Manhwa"]
+    elif scope == "Hanya manga": rows = [r for r in rows if r["item_type"] == "Manga"]
+    agg = {}
+    for r in rows:
+        for g in genre_split(r["genres"]):
+            a = agg.setdefault(g, [0, 0]); a[0] += r["members"] or 0; a[1] += 1
+    idx = 0 if metric == "Total members" else 1
+    top = sorted(agg.items(), key=lambda kv: kv[1][idx], reverse=True)[:10]
+
+    c1, c2 = st.columns([1.15, 1])
+    with c1, st.container(border=True):
+        panel_title("10 Genre Teratas di MAL", f"{scope}, berdasarkan {metric.lower()}")
+        st.plotly_chart(hbar([g for g, _ in top], [v[idx] for _, v in top], 380, fmt=(compact if idx == 0 else n)), width="stretch")
+    with c2, st.container(border=True):
+        panel_title("Kandidat Manhwa Teratas", "Ada di Webtoon, diurutkan berdasarkan members MAL")
+        cand = sorted([x for x in d["cand"] if x["in_webtoon_flag"]], key=lambda x: x["members"] or 0, reverse=True)[:7]
+        table(cand, [("title", "Judul", "text"), ("score", "Score", "dec"), ("members", "Members", "compact"),
+                     ("webtoon_status", "Status Webtoon", "badge")], 380)
