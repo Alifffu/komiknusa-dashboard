@@ -1,0 +1,28 @@
+
+HASIL VALIDASI SOURCE -> STG -> DW -> MART
+---------------------------------------------------------------------------------------------------------------
+Jumlah judul MAL: Excel vs stg                                          |          13177 |          13177 | PASS
+Jumlah judul MAL: Excel vs dw.dim_title                                 |          13177 |          13177 | PASS
+Jumlah judul MAL: Excel vs dw.fact_title_stats                          |          13177 |          13177 | PASS
+Total members: Excel vs fact_title_stats                                |       88492933 |       88492933 | PASS
+Total favorited: Excel vs fact_title_stats                              |        3217609 |        3217609 | PASS
+Judul dengan skor: Excel vs fact_title_stats                            |          11260 |          11260 | PASS
+Total skor: Excel vs fact_title_stats                                   |       78714.67 |       78714.67 | PASS
+Baris bridge (genre+tema+demografi): Excel vs stg                       |          57528 |          57528 | PASS
+Baris bridge_title_genre: Excel vs dw                                   |          28622 |          28622 | PASS
+Baris bridge_title_theme: Excel vs dw                                   |          15704 |          15704 | PASS
+Baris bridge_title_demographic: Excel vs dw                             |          13202 |          13202 | PASS
+Judul Webtoon: Excel vs stg                                             |           2187 |           2187 | PASS
+Judul Webtoon: Excel vs dw.dim_webtoon                                  |           2187 |           2187 | PASS
+Judul Webtoon: Excel vs dw.fact_webtoon_stats                           |           2187 |           2187 | PASS
+Total subscribers Webtoon: Excel vs fact_webtoon_stats                  |      686844768 |      686844768 | PASS
+Total views Webtoon: Excel vs fact_webtoon_stats                        |    57269982430 |    57269982430 | PASS
+Total likes Webtoon: Excel vs fact_webtoon_stats                        |     4360182084 |     4360182084 | PASS
+Manhwa cocok Webtoon: kolom in_webtoon sumber vs hasil matching         |            689 |            689 | PASS
+Orphan foreign key (bridge tanpa judul)                                 |              0 |              0 | PASS
+Kombinasi genre x demografi: hitung ulang vs fact_genre_demographic     |            115 |            115 | PASS
+Mart: mv_title_detail vs dim_title                                      |          13177 |          13177 | PASS
+Mart: mv_overview_kpi.total_titles vs dim_title                         |          13177 |          13177 | PASS
+Mart: total members mv_genre_demographic (per demografi Seinen) vs fact |       82378455 |       82378455 | PASS
+Mart: mv_webtoon_title vs fact_webtoon_stats                            |           2187 |           2187 | PASS
+Ringkasan: 24 PASS, 0 FAIL
