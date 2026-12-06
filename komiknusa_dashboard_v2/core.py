@@ -1,5 +1,7 @@
 """Utilitas bersama: koneksi database (hanya skema mart), format angka, CSS, dan komponen tampilan."""
+import csv
 import html
+import io
 import os
 from decimal import Decimal
 
@@ -63,6 +65,9 @@ def load():
 
 def titles():
     return q("select item_type, score, members, genres, demographics from mart.mv_title_detail")
+
+def webtoon_titles():
+    return q("select * from mart.mv_webtoon_title")
 
 def last_update():
     """Waktu ETL sukses terakhir (WITA); None bila view belum dibuat."""
@@ -570,11 +575,27 @@ def callout(text_):
 BADGE = {"PASS": "b-ok", "WARN": "b-warn", "FAIL": "b-bad", "COMPLETED": "b-ok", "ONGOING": "b-info", "HIATUS": "b-warn",
          "Webtoon": "b-orange", "MAL": "b-info", "Seimbang": "b-ok"}
 
-def table(rows, cols, max_height=420):
+def table(rows, cols, max_height=420, csv_name=None):
     """cols: list of (key, header, kind): text | int | dec | compact | badge | center."""
     if not rows:
         st.info("Tidak ada data untuk filter ini.")
         return
+    if csv_name:
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow([head for _, head, _ in cols])
+        for r in rows:
+            w.writerow([r.get(key) if r.get(key) is not None else "" for key, _, _ in cols])
+        _, dl_col = st.columns([4, 1])
+        with dl_col:
+            st.download_button(
+                "Unduh CSV",
+                data=buf.getvalue().encode("utf-8-sig"),
+                file_name=csv_name,
+                mime="text/csv",
+                key=f"dl_{csv_name}_{len(rows)}",
+                use_container_width=True,
+            )
     h = '<div class="tbl-wrap" style="max-height:%dpx"><table class="tbl"><thead><tr>' % max_height
     for _, head, kind in cols:
         cls = "num" if kind in ("int", "dec", "compact") else ("c" if kind in ("badge", "center") else "")

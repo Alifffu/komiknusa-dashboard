@@ -59,12 +59,11 @@ def render():
         ),
     ])
 
-    c1, c2 = st.columns([1.2, 1])
-    with c1, st.container(border=True):
+    with st.container(border=True):
         panel_title(f"10 Genre Teratas pada Demografi {demo} (MAL)", f"Berdasarkan {mlabel}")
         t = rows[:10]
         chart(hbar([r["genre_name"] for r in t], [r[metric] for r in t], 400, fmt=(compact if metric != "title_count" else n)))
-    with c2, st.container(border=True):
+    with st.container(border=True):
         panel_title(f"Rincian Genre ({demo} • MAL)", "Peringkat, jumlah judul, total members, dan rata-rata score MAL")
         table(
             rows[:10],
@@ -76,6 +75,7 @@ def render():
                 ("avg_score", "Score (MAL)", "dec"),
             ],
             400,
+            csv_name=f"rincian_genre_{demo.lower()}.csv",
         )
 
     with st.container(border=True):

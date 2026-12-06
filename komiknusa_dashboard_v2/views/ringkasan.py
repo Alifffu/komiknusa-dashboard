@@ -1,3 +1,4 @@
+import plotly.graph_objects as go
 import streamlit as st
 from core import *
 
@@ -15,9 +16,11 @@ def render():
 
     with st.container(border=True):
         filter_header("Filter Halaman Ringkasan")
-        f1, _ = st.columns([1, 2])
-        with f1:
-            metric = st.selectbox("Metrik peringkat genre (MAL)", ["Total members", "Jumlah judul"])
+        metric = st.segmented_control(
+            "Peringkat genre berdasarkan (MAL)",
+            ["Total members", "Jumlah judul"],
+            default="Total members",
+        ) or "Total members"
 
     kpi_cards([
         ("Total Judul (MAL)", n(k["total_titles"]), "Manga dan manhwa", BLUE, False),
@@ -44,11 +47,34 @@ def render():
     idx = 0 if metric == "Total members" else 1
     top = sorted(agg.items(), key=lambda kv: kv[1][idx], reverse=True)[:10]
 
-    c1, c2 = st.columns([1.15, 1])
+    c1, c2 = st.columns([1.35, 1])
     with c1, st.container(border=True):
         panel_title("10 Genre Teratas di MAL", f"Seluruh judul katalog MAL, berdasarkan {metric.lower()}")
         chart(hbar([g for g, _ in top], [v[idx] for _, v in top], 360, fmt=(compact if idx == 0 else n)))
     with c2, st.container(border=True):
+        panel_title("Proporsi Status Rilis Manhwa (Webtoon)", "Sebaran status judul manhwa MAL yang terdeteksi di Webtoon Originals")
+        wt_cand = [x for x in d["cand"] if x["in_webtoon_flag"]]
+        st_counts = {}
+        for x in wt_cand:
+            s = x.get("webtoon_status") or "Lainnya"
+            st_counts[s] = st_counts.get(s, 0) + 1
+        st_labels = ["ONGOING", "COMPLETED", "HIATUS"]
+        st_vals = [st_counts.get(s, 0) for s in st_labels]
+        fig_donut = go.Figure(
+            go.Pie(
+                labels=st_labels,
+                values=st_vals,
+                hole=0.58,
+                marker=dict(colors=[BLUE, GREEN, AMBER]),
+                textinfo="percent",
+                hovertemplate="%{label}: %{value} judul (%{percent})<extra></extra>",
+            )
+        )
+        fig_donut.update_layout(
+            annotations=[dict(text=f"<b>{n(len(wt_cand))}</b><br>Judul", x=0.5, y=0.5, font_size=15, showarrow=False)]
+        )
+        chart(style_fig(fig_donut, 360))
+    with st.container(border=True):
         panel_title("Kandidat Manhwa Teratas (MAL × Webtoon)", "Ada di Webtoon, diurutkan berdasarkan members MAL")
         cand = sorted([x for x in d["cand"] if x["in_webtoon_flag"]], key=lambda x: x["members"] or 0, reverse=True)[:7]
         table(
@@ -60,4 +86,5 @@ def render():
                 ("webtoon_status", "Status (Webtoon)", "badge"),
             ],
             360,
+            csv_name="kandidat_manhwa_teratas.csv",
         )

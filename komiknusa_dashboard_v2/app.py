@@ -9,7 +9,7 @@ st.set_page_config(
 )
 
 from core import inject_css, q, last_update
-from views import ringkasan, genre, platform, kandidat, kualitas, kamus
+from views import ringkasan, genre, platform, kandidat, kualitas
 
 inject_css()
 st.logo(str(Path(__file__).parent / "assets" / "logo.svg"), size="large")
@@ -19,8 +19,7 @@ pages = [
     st.Page(genre.render, title="Genre dan Demografi", icon=":material/category:", url_path="genre-demografi"),
     st.Page(platform.render, title="Perbandingan Platform", icon=":material/compare_arrows:", url_path="platform"),
     st.Page(kandidat.render, title="Kandidat Manhwa", icon=":material/menu_book:", url_path="kandidat"),
-    st.Page(kualitas.render, title="Kualitas Data", icon=":material/verified_user:", url_path="kualitas-data"),
-    st.Page(kamus.render, title="Kamus KPI dan Data", icon=":material/database:", url_path="kamus"),
+    st.Page(kualitas.render, title="Kualitas & Kamus Data", icon=":material/verified_user:", url_path="kualitas-kamus"),
 ]
 nav = st.navigation(pages)
 

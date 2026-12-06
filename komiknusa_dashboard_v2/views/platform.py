@@ -102,4 +102,23 @@ def render():
                 ("dom", "Dominasi Platform", "badge"),
             ],
             420,
+            csv_name="perbandingan_platform.csv",
         )
+
+    wt_rows = sorted(webtoon_titles(), key=lambda r: r.get("subscribers") or 0, reverse=True)[:10]
+    with st.container(border=True):
+        panel_title(
+            "10 Judul Webtoon Originals Teratas (Webtoon)",
+            "Seluruh katalog Webtoon Originals berdasarkan jumlah subscriber (tidak terbatas pada judul yang ada di MAL)",
+        )
+        wt_cols = [("title", "Judul (Webtoon)", "text")]
+        if wt_rows and "genre" in wt_rows[0]:
+            wt_cols.append(("genre", "Genre (Webtoon)", "text"))
+        elif wt_rows and "genres" in wt_rows[0]:
+            wt_cols.append(("genres", "Genre (Webtoon)", "text"))
+        wt_cols.extend([
+            ("subscribers", "Subscriber (Webtoon)", "compact"),
+            ("views", "Views (Webtoon)", "compact"),
+            ("status", "Status (Webtoon)", "badge"),
+        ])
+        table(wt_rows, wt_cols, 420, csv_name="top_10_webtoon_originals.csv")
