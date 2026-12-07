@@ -7,16 +7,14 @@ def render():
     gp = [dict(r) for r in d["gp"]]
 
     hero(
-        "Analisis Lintas Platform",
         "Perbandingan Platform: MAL dan Webtoon",
         "Membandingkan porsi genre dan daya tarik pembaca antara MyAnimeList (members) dan Webtoon Originals (subscriber).",
+        art="orbit",
     )
 
     with st.container(border=True):
         filter_header("Filter Perbandingan Platform")
-        f1, _ = st.columns([1.2, 1.8])
-        with f1:
-            topn = st.slider("Jumlah genre ditampilkan (MAL vs Webtoon)", 5, len(gp), min(10, len(gp)))
+        topn = st.slider("Jumlah genre ditampilkan (MAL vs Webtoon)", 5, len(gp), min(10, len(gp)))
 
     tm = sum(r["mal_members"] or 0 for r in gp) or 1
     tw = sum(r["webtoon_subscribers"] or 0 for r in gp) or 1
@@ -32,9 +30,9 @@ def render():
     ml = sorted([r for r in gp if r["dom"] == "MAL"], key=lambda r: r["gap"])
 
     kpi_cards([
-        ("Genre Dianalisis (MAL × Webtoon)", str(len(both)), "Genre aktif di kedua platform", BLUE, False),
-        ("Lebih Kuat di Webtoon", f"{len(wt)} Genre", "Dominan: " + (", ".join(r["genre_name"] for r in wt[:3]) or "-"), ACCENT, True),
-        ("Lebih Kuat di MAL", f"{len(ml)} Genre", "Dominan: " + (", ".join(r["genre_name"] for r in ml[:3]) or "-"), BLUE_MID, False),
+        ("Genre Dianalisis", str(len(both)), "Genre aktif di kedua platform", BLUE, False, "MAL × Webtoon"),
+        ("Lebih Kuat di Webtoon", f"{len(wt)} Genre", "Dominan: " + (", ".join(r["genre_name"] for r in wt[:3]) or "-"), ACCENT, True, "Webtoon"),
+        ("Lebih Kuat di MAL", f"{len(ml)} Genre", "Dominan: " + (", ".join(r["genre_name"] for r in ml[:3]) or "-"), BLUE_MID, False, "MAL"),
     ])
 
     rows = sorted(gp, key=lambda r: r["mal_members"] or 0, reverse=True)[:topn]

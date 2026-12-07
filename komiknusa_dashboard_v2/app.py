@@ -23,25 +23,17 @@ pages = [
 ]
 nav = st.navigation(pages)
 
-ts = last_update()
-upd_text = f'Data diperbarui {ts.strftime("%d/%m/%Y %H:%M")} WITA' if ts else "Data mart PostgreSQL aktif"
-st.markdown(
-    '<div class="upd-bar"><div class="upd-inner">'
-    '<span class="upd-brand">KomikNusa Analytics</span>'
-    f'<span class="upd-pill"><svg viewBox="0 0 24 24" fill="none" stroke="#1d3573" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
-    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
-    f'{upd_text}</span></div></div>',
-    unsafe_allow_html=True,
-)
-
 with st.spinner("Memuat data dashboard..."):
     nav.run()
 
+ts = last_update()
+upd_line = f'Diperbarui {ts.strftime("%d/%m/%Y %H:%M")} WITA<br>' if ts else ""
 k = q("select total_titles, total_webtoon from mart.mv_overview_kpi")[0]
 st.sidebar.markdown(
     '<div class="side-card">'
     '<div class="side-card-head"><span class="dot" style="background:#2f9e6e"></span><b>Sumber Data Aktif</b></div>'
     '<div class="side-card-body">Data mart PostgreSQL<br>'
+    f'{upd_line}'
     f'{int(k["total_titles"]):,} MAL &bull; {int(k["total_webtoon"]):,} Webtoon</div>'.replace(",", ".") +
     '<div class="side-card-ver">Dashboard v2</div></div>',
     unsafe_allow_html=True,

@@ -8,26 +8,17 @@ def render():
     gp = d["gp"]
 
     hero(
-        "Ringkasan Eksekutif",
         "Pasar Komik dan Peluang Lisensi Manhwa",
         "Gambaran umum katalog MyAnimeList dan Webtoon Originals untuk memprioritaskan judul manhwa berpotensi tinggi di KomikNusa.",
-        art=True,
+        art="book",
     )
 
-    with st.container(border=True):
-        filter_header("Filter Halaman Ringkasan")
-        metric = st.segmented_control(
-            "Peringkat genre berdasarkan (MAL)",
-            ["Total members", "Jumlah judul"],
-            default="Total members",
-        ) or "Total members"
-
     kpi_cards([
-        ("Total Judul (MAL)", n(k["total_titles"]), "Manga dan manhwa", BLUE, False),
-        ("Total Manhwa (MAL)", n(k["total_manhwa"]), f"{pct(k['total_manhwa']/k['total_titles'])} dari katalog MAL", BLUE_MID, False),
-        ("Manhwa di Webtoon (MAL × Webtoon)", n(k["manhwa_in_webtoon"]), f"{pct(k['manhwa_in_webtoon']/k['total_manhwa'])} dari manhwa MAL (estimasi)", ACCENT, True),
-        ("Rata-rata Score (MAL)", dec(k["avg_score"]), "Skala 0 sampai 10", GREEN, False),
-        ("Total Members (MAL)", compact(k["total_members"]), "Akumulasi pembaca MAL", AMBER, False),
+        ("Total Judul", n(k["total_titles"]), "Manga dan manhwa", BLUE, False, "MAL"),
+        ("Total Manhwa", n(k["total_manhwa"]), f"{pct(k['total_manhwa']/k['total_titles'])} dari katalog MAL", BLUE_MID, False, "MAL"),
+        ("Manhwa di Webtoon", n(k["manhwa_in_webtoon"]), f"{pct(k['manhwa_in_webtoon']/k['total_manhwa'])} dari manhwa MAL (estimasi)", ACCENT, True, "MAL × Webtoon"),
+        ("Rata-rata Score", dec(k["avg_score"]), "Skala 0 sampai 10", GREEN, False, "MAL"),
+        ("Total Members", compact(k["total_members"]), "Akumulasi pembaca MAL", AMBER, False, "MAL"),
     ])
 
     top_mal = max(gp, key=lambda r: r["mal_members"] or 0)
@@ -44,12 +35,20 @@ def render():
             a = agg.setdefault(g, [0, 0])
             a[0] += r["members"] or 0
             a[1] += 1
-    idx = 0 if metric == "Total members" else 1
-    top = sorted(agg.items(), key=lambda kv: kv[1][idx], reverse=True)[:10]
-
     c1, c2 = st.columns([1.35, 1])
     with c1, st.container(border=True):
-        panel_title("10 Genre Teratas di MAL", f"Seluruh judul katalog MAL, berdasarkan {metric.lower()}")
+        h1, h2 = st.columns([1.3, 1])
+        with h1:
+            panel_title("10 Genre Teratas di MAL", "Seluruh judul katalog MAL")
+        with h2:
+            metric = st.segmented_control(
+                "Urutkan",
+                ["Total members", "Jumlah judul"],
+                default="Total members",
+                label_visibility="collapsed",
+            ) or "Total members"
+        idx = 0 if metric == "Total members" else 1
+        top = sorted(agg.items(), key=lambda kv: kv[1][idx], reverse=True)[:10]
         chart(hbar([g for g, _ in top], [v[idx] for _, v in top], 360, fmt=(compact if idx == 0 else n)))
     with c2, st.container(border=True):
         panel_title("Proporsi Status Rilis Manhwa (Webtoon)", "Sebaran status judul manhwa MAL yang terdeteksi di Webtoon Originals")

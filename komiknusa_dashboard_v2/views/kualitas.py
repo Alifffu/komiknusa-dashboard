@@ -28,9 +28,9 @@ def render():
     k = d["kpi"]
 
     hero(
-        "Tata Kelola, Kualitas & Kamus Data",
         "Kualitas Data dan Kamus KPI",
         "Pemantauan otomatis kelengkapan data ETL serta referensi definisi indikator dan view pada data mart PostgreSQL KomikNusa.",
+        art="layers",
     )
 
     tab1, tab2 = st.tabs(["Kualitas Data", "Kamus KPI & Data Mart"])
@@ -39,10 +39,10 @@ def render():
         cnt = lambda s: sum(1 for r in dq if r["status"] == s)
         tot = max(len(dq), 1)
         kpi_cards([
-            ("Aturan PASS (Data Mart)", str(cnt("PASS")), f"{pct(cnt('PASS')/tot)} pemeriksaan lolos", GREEN, False),
-            ("Aturan WARN (Data Mart)", str(cnt("WARN")), "Perlu perhatian tim data", AMBER, True),
-            ("Aturan FAIL (Data Mart)", str(cnt("FAIL")), "Tidak ada kegagalan kritis" if cnt("FAIL") == 0 else "Perlu tindakan segera", RED, False),
-            ("Score Kosong (MAL)", pct(k["pct_score_null"] / 100), "Dari seluruh judul katalog MAL", BLUE, False),
+            ("Aturan PASS", str(cnt("PASS")), f"{pct(cnt('PASS')/tot)} pemeriksaan lolos", GREEN, False, "Data Mart"),
+            ("Aturan WARN", str(cnt("WARN")), "Perlu perhatian tim data", AMBER, True, "Data Mart"),
+            ("Aturan FAIL", str(cnt("FAIL")), "Tidak ada kegagalan kritis" if cnt("FAIL") == 0 else "Perlu tindakan segera", RED, False, "Data Mart"),
+            ("Score Kosong", pct(k["pct_score_null"] / 100), "Dari seluruh judul katalog MAL", BLUE, False, "MAL"),
         ])
         with st.container(border=True):
             panel_title("Hasil Pemeriksaan Kualitas Data (Staging & Data Mart)", "Audit baris pada lapisan staging dan data warehouse")

@@ -118,7 +118,7 @@ html, body, [class*="css"], .stApp {{
 .stApp {{ background: #f3f6fc; }}
 .block-container,
 div[data-testid="stMainBlockContainer"] {{
-  padding-top: 4.5rem !important;
+  padding-top: 4.2rem !important;
   padding-bottom: 3rem !important;
   max-width: 1360px;
 }}
@@ -378,25 +378,73 @@ div[data-testid="stWidgetLabel"] p {{
   transform: translateY(-1px);
 }}
 
-/* KPI Grid */
+/* KPI Grid + Flip-Card */
 .kgrid {{
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
   gap: 16px;
   margin: 8px 0 16px 0;
+  align-items: stretch;
 }}
-.kcard {{
+.kflip {{
+  display: block;
+  height: 100%;
+  perspective: 1000px;
+  cursor: pointer;
+  margin: 0;
+  transition: transform 180ms ease;
+  animation: knFadeUp 220ms ease-out;
+}}
+.kflip:hover {{
+  transform: translateY(-3px);
+}}
+.kflip-cb {{
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}}
+.kflip-inner {{
+  position: relative;
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}}
+.kflip-cb:checked + .kflip-inner {{
+  transform: rotateY(180deg);
+}}
+.kcard,
+.kcard-back {{
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   background: #ffffff;
   border: 1px solid #d5dff2;
   border-radius: 16px;
-  padding: 18px 20px;
+  padding: 16px 18px;
   box-shadow: 0 2px 10px rgba(29, 53, 115, 0.04);
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
-  animation: knFadeUp 220ms ease-out;
+  transition: box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 142px;
 }}
-.kcard:hover {{
-  transform: translateY(-2px);
-  background: linear-gradient(135deg, #ffffff 0%, #eef3fc 100%);
+.kcard-back {{
+  transform: rotateY(180deg);
+  background: linear-gradient(135deg, #f8faff 0%, #eef3fc 100%);
+  border-color: #b9c9ee;
+}}
+.kcard-bar {{
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}}
+.kflip:hover .kcard {{
+  background: linear-gradient(135deg, #ffffff 0%, #f4f7fe 100%);
   box-shadow: 0 8px 20px rgba(29, 53, 115, 0.09);
   border-color: #b9c9ee;
 }}
@@ -405,23 +453,61 @@ div[data-testid="stWidgetLabel"] p {{
   align-items: center;
   gap: 8px;
   color: {MUTED};
-  font-size: .8rem;
+  font-size: .82rem;
   font-weight: 600;
-  letter-spacing: .15px;
+  letter-spacing: .1px;
   line-height: 1.3;
 }}
-.dot {{ width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }}
+.dot {{ width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }}
 .kval {{
   font-family: 'Wix Madefor Display', 'Instrument Sans', sans-serif;
   font-size: 1.85rem;
   font-weight: 700;
   color: {INK};
-  margin: 10px 0 4px 0;
+  margin: 8px 0 4px 0;
   line-height: 1.15;
   letter-spacing: -.4px;
   font-variant-numeric: tabular-nums;
 }}
-.ksub {{ color: {MUTED}; font-size: .82rem; line-height: 1.35; }}
+.ksub {{ color: {MUTED}; font-size: .81rem; line-height: 1.35; margin-bottom: 10px; }}
+.kfoot {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}}
+.khint {{
+  font-size: .72rem;
+  font-weight: 600;
+  color: {BLUE_MID};
+}}
+.kback-title {{
+  font-family: 'Wix Madefor Display', 'Instrument Sans', sans-serif;
+  font-size: .84rem;
+  font-weight: 700;
+  color: {BLUE_DARK};
+  margin-bottom: 6px;
+}}
+.kback-desc {{
+  font-size: .8rem;
+  color: {MUTED};
+  line-height: 1.45;
+  margin-bottom: 10px;
+}}
+.src-pill {{
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: .69rem;
+  font-weight: 700;
+  letter-spacing: .2px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}}
+.src-mal {{ background: #dbe4f7; color: {BLUE_DARK}; }}
+.src-wt {{ background: #ffede5; color: #8c3d08; }}
+.src-mix {{ background: #e8ecfa; color: {BLUE}; }}
 
 /* Panels & Containers */
 .ptitle {{
@@ -433,10 +519,10 @@ div[data-testid="stWidgetLabel"] p {{
 }}
 .psub {{ color: {MUTED}; font-size: .84rem; margin-bottom: 12px; line-height: 1.4; }}
 div[data-testid="stVerticalBlockBorderWrapper"] {{
-  border-radius: 18px !important;
+  border-radius: 20px !important;
   border: 1px solid #d5dff2 !important;
   background: #ffffff !important;
-  padding: 16px 20px !important;
+  padding: 16px 20px 20px 20px !important;
   box-shadow: 0 2px 12px rgba(29, 53, 115, 0.04);
   animation: knFadeUp 220ms ease-out;
 }}
@@ -453,16 +539,33 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
   line-height: 1.55;
 }}
 
-/* Tables inside cards: safe padding, no overlap with card border */
+/* Tables inside cards: R_outer (20px) = R_inner (8px) + padding (12px), always-visible scrollbar */
 .tbl-wrap {{
   overflow-x: auto;
   overflow-y: auto;
   border: 1px solid #d5dff2;
-  border-radius: 12px;
+  border-radius: 8px;
   background: #ffffff;
-  margin: 4px 0 4px 0;
+  margin: 4px 0 0 0;
+  scrollbar-width: thin;
+  scrollbar-color: #b9c9ee #eef3fc;
 }}
-table.tbl {{ border-collapse: collapse; width: 100%; font-size: .85rem; background: #ffffff; }}
+.tbl-wrap::-webkit-scrollbar {{
+  width: 8px;
+  height: 8px;
+}}
+.tbl-wrap::-webkit-scrollbar-track {{
+  background: #eef3fc;
+  border-radius: 8px;
+}}
+.tbl-wrap::-webkit-scrollbar-thumb {{
+  background: #b9c9ee;
+  border-radius: 8px;
+}}
+.tbl-wrap::-webkit-scrollbar-thumb:hover {{
+  background: {BLUE_MID};
+}}
+table.tbl {{ border-collapse: collapse; width: 100%; font-size: .85rem; background: #ffffff; margin: 0 !important; }}
 table.tbl th {{
   background: #eef3fc;
   color: {BLUE_DARK};
@@ -533,31 +636,104 @@ table.tbl td.c, table.tbl th.c {{ text-align: center; }}
 </style>
 """
 
-HERO_ART = """<svg width="160" height="104" viewBox="0 0 160 104" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path d="M18 22C18 17.5817 21.5817 14 26 14H74C77.3137 14 80 16.6863 80 20V88C80 84.6863 77.3137 82 74 82H26C21.5817 82 18 78.4183 18 74V22Z" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
-  <path d="M142 22C142 17.5817 138.418 14 134 14H86C82.6863 14 80 16.6863 80 20V88C80 84.6863 82.6863 82 86 82H134C138.418 82 142 78.4183 142 74V22Z" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
-  <rect x="28" y="25" width="42" height="22" rx="4" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-  <rect x="28" y="54" width="19" height="18" rx="4" fill="rgba(240,138,75,0.85)"/>
-  <rect x="51" y="54" width="19" height="18" rx="4" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-  <rect x="90" y="25" width="42" height="14" rx="4" fill="rgba(255,255,255,0.25)"/>
-  <rect x="90" y="45" width="42" height="27" rx="4" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-  <path d="M146 8L148.2 13.8L154 16L148.2 18.2L146 24L143.8 18.2L138 16L143.8 13.8L146 8Z" fill="#f08a4b"/>
-</svg>"""
+HERO_ARTS = {
+    "book": """<svg width="160" height="96" viewBox="0 0 160 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M18 18C18 13.5817 21.5817 10 26 10H74C77.3137 10 80 12.6863 80 16V84C80 80.6863 77.3137 78 74 78H26C21.5817 78 18 74.4183 18 70V18Z" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.5)" stroke-width="1.8"/>
+  <path d="M142 18C142 13.5817 138.418 10 134 10H86C82.6863 10 80 12.6863 80 16V84C80 80.6863 82.6863 78 86 78H134C138.418 78 142 74.4183 142 70V18Z" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.65)" stroke-width="1.8"/>
+  <rect x="28" y="21" width="42" height="22" rx="4" fill="rgba(255,255,255,0.18)"/>
+  <rect x="28" y="50" width="19" height="18" rx="4" fill="rgba(240,138,75,0.85)"/>
+  <rect x="51" y="50" width="19" height="18" rx="4" fill="rgba(255,255,255,0.18)"/>
+  <rect x="90" y="21" width="42" height="14" rx="4" fill="rgba(255,255,255,0.22)"/>
+  <rect x="90" y="41" width="42" height="27" rx="4" fill="rgba(255,255,255,0.14)"/>
+</svg>""",
+    "radar": """<svg width="160" height="96" viewBox="0 0 160 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="88" cy="48" r="36" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="88" cy="48" r="22" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+  <path d="M56 64L88 48L122 26M88 48L118 68" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+  <circle cx="88" cy="48" r="5" fill="#f08a4b"/>
+  <circle cx="56" cy="64" r="4" fill="rgba(255,255,255,0.85)"/>
+  <circle cx="122" cy="26" r="4.5" fill="rgba(255,255,255,0.85)"/>
+  <circle cx="118" cy="68" r="3.5" fill="rgba(255,255,255,0.7)"/>
+</svg>""",
+    "orbit": """<svg width="160" height="96" viewBox="0 0 160 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M12 68C44 26 96 20 148 44" stroke="rgba(255,255,255,0.4)" stroke-width="1.8" stroke-dasharray="5 5"/>
+  <path d="M18 32C58 68 106 72 146 30" stroke="rgba(240,138,75,0.8)" stroke-width="2"/>
+  <circle cx="58" cy="42" r="5" fill="#ffffff"/>
+  <circle cx="106" cy="54" r="5.5" fill="#f08a4b"/>
+  <circle cx="132" cy="38" r="3" fill="rgba(255,255,255,0.65)"/>
+</svg>""",
+    "spark": """<svg width="160" height="96" viewBox="0 0 160 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="28" y="18" width="94" height="18" rx="6" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.35)" stroke-width="1.4"/>
+  <rect x="28" y="42" width="108" height="18" rx="6" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/>
+  <rect x="28" y="66" width="82" height="18" rx="6" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.3)" stroke-width="1.4"/>
+  <circle cx="122" cy="51" r="4" fill="#f08a4b"/>
+  <path d="M142 14L144.2 19.8L150 22L144.2 24.2L142 30L139.8 24.2L134 22L139.8 19.8L142 14Z" fill="#f08a4b"/>
+</svg>""",
+    "layers": """<svg width="160" height="96" viewBox="0 0 160 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M80 14L130 32L80 50L30 32L80 14Z" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.65)" stroke-width="1.6"/>
+  <path d="M30 48L80 66L130 48" stroke="rgba(255,255,255,0.45)" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M30 64L80 82L130 64" stroke="rgba(240,138,75,0.8)" stroke-width="1.8" stroke-linecap="round"/>
+</svg>""",
+}
 
 def inject_css():
     st.markdown(CSS, unsafe_allow_html=True)
 
-def hero(tag, title, desc, art=True):
-    svg = HERO_ART if art else ""
-    st.markdown(f'<div class="hero"><div><span class="tag">{html.escape(tag)}</span><h1>{html.escape(title)}</h1>'
+def hero(title, desc, art="book"):
+    svg = HERO_ARTS.get(art, "") if art else ""
+    st.markdown(f'<div class="hero"><div><h1>{html.escape(title)}</h1>'
                 f'<p>{html.escape(desc)}</p></div>{svg}</div>', unsafe_allow_html=True)
 
+KPI_INFO = {
+    "Total Judul": "Jumlah seluruh judul manga dan manhwa yang tercatat di katalog MyAnimeList.",
+    "Total Manhwa": "Jumlah judul bertipe manhwa di MAL yang menjadi populasi kandidat lisensi.",
+    "Manhwa di Webtoon": "Estimasi jumlah manhwa MAL yang judulnya cocok dengan katalog Webtoon Originals.",
+    "Rata-rata Score": "Rerata skor pembaca MAL (skala 0–10) dengan mengabaikan nilai kosong.",
+    "Total Members": "Akumulasi pengguna MAL yang menambahkan judul ke daftar baca mereka.",
+    "Demografi Terpilih": "Segmen demografi pembaca MAL yang sedang dianalisis.",
+    "Genre Teratas": "Genre dengan nilai metrik tertinggi pada demografi terpilih di MAL.",
+    "Members Genre Teratas": "Total pembaca MAL pada genre peringkat #1 di demografi terpilih.",
+    "Genre Dianalisis": "Jumlah genre yang memiliki data aktif di MAL maupun Webtoon Originals.",
+    "Lebih Kuat di Webtoon": "Genre dengan pangsa subscriber Webtoon lebih besar dibanding pangsa members MAL.",
+    "Lebih Kuat di MAL": "Genre dengan pangsa members MAL lebih besar dibanding pangsa subscriber Webtoon.",
+    "Kandidat Memenuhi Filter": "Jumlah manhwa MAL yang lolos seluruh kriteria filter saat ini.",
+    "Subscriber": "Total pelanggan pada halaman seri Webtoon Originals untuk kandidat terfilter.",
+    "Score": "Skor rata-rata judul ini dari penilai di MyAnimeList.",
+    "Members": "Jumlah pembaca yang menyimpan judul ini di daftar MyAnimeList.",
+    "Favorited": "Jumlah pengguna MyAnimeList yang menandai judul ini sebagai favorit.",
+    "Subscribers": "Total pelanggan seri ini di platform Webtoon Originals.",
+    "Views": "Total tayangan episode seri ini di Webtoon Originals.",
+    "Likes": "Total suka (likes) pada seri ini di Webtoon Originals.",
+    "Aturan PASS": "Jumlah aturan kualitas data ETL yang lolos pemeriksaan tanpa kendala.",
+    "Aturan WARN": "Jumlah aturan kualitas data yang berstatus peringatan dan perlu dipantau.",
+    "Aturan FAIL": "Jumlah aturan kualitas data yang gagal dan memerlukan tindakan segera.",
+    "Score Kosong": "Persentase judul di katalog MAL yang belum memiliki nilai skor.",
+}
+
 def kpi_cards(items):
-    """items: list of (label, value, sub, color, highlight)"""
+    """items: list of (label, value, sub, color, highlight[, src])"""
     h = '<div class="kgrid">'
-    for label, value, sub, color, hl in items:
-        h += (f'<div class="kcard{" hl" if hl else ""}"><div class="khead"><span class="dot" style="background:{color}"></span>'
-              f'{html.escape(label)}</div><div class="kval">{html.escape(str(value))}</div><div class="ksub">{html.escape(str(sub))}</div></div>')
+    for it in items:
+        label, value, sub, color, _hl = it[:5]
+        src = it[5] if len(it) > 5 else None
+        src_cls = "src-wt" if src == "Webtoon" else ("src-mix" if src and "×" in src else "src-mal")
+        badge = f'<span class="src-pill {src_cls}">{html.escape(src)}</span>' if src else "<span></span>"
+        desc = KPI_INFO.get(label, str(sub))
+        h += (
+            '<label class="kflip">'
+            '<input type="checkbox" class="kflip-cb">'
+            '<div class="kflip-inner">'
+            f'<div class="kcard"><div class="kcard-bar" style="background:{color}"></div>'
+            f'<div class="khead"><span class="dot" style="background:{color}"></span>{html.escape(label)}</div>'
+            f'<div class="kval">{html.escape(str(value))}</div>'
+            f'<div class="ksub">{html.escape(str(sub))}</div>'
+            f'<div class="kfoot">{badge}<span class="khint">ⓘ Definisi</span></div></div>'
+            f'<div class="kcard-back"><div class="kcard-bar" style="background:{color}"></div>'
+            f'<div><div class="kback-title">{html.escape(label)}</div>'
+            f'<div class="kback-desc">{html.escape(desc)}</div></div>'
+            f'<div class="kfoot">{badge}<span class="khint">↺ Kembali</span></div></div>'
+            '</div></label>'
+        )
     st.markdown(h + "</div>", unsafe_allow_html=True)
 
 def panel_title(title, sub=""):

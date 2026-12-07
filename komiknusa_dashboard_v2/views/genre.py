@@ -7,9 +7,9 @@ def render():
     kpi = d["kpi"]
 
     hero(
-        "Eksplorasi Demografi",
         "Genre dan Demografi Pembaca",
         "Analisis dominasi genre pada setiap segmen demografi di katalog MyAnimeList (MAL) untuk memetakan selera pasar pembaca.",
+        art="radar",
     )
 
     demos = sorted({r["demographic_name"] for r in gd if r.get("demographic_name")})
@@ -47,15 +47,16 @@ def render():
     diff = (avg_d - kpi["avg_score"]) if avg_d is not None else None
 
     kpi_cards([
-        ("Demografi Terpilih (MAL)", demo, f"{n(len(tr))} judul MAL terindeks", BLUE, False),
-        ("Genre Teratas (MAL)", top["genre_name"], f"Peringkat #1 di {demo} (MAL)", ACCENT, True),
-        ("Members Genre Teratas (MAL)", compact(top["total_members"]), f"{top['genre_name']} pada demografi {demo}", AMBER, False),
+        ("Demografi Terpilih", demo, f"{n(len(tr))} judul MAL terindeks", BLUE, False, "MAL"),
+        ("Genre Teratas", top["genre_name"], f"Peringkat #1 di {demo}", ACCENT, True, "MAL"),
+        ("Members Genre Teratas", compact(top["total_members"]), f"{top['genre_name']} pada demografi {demo}", AMBER, False, "MAL"),
         (
-            "Rata-rata Score (MAL)",
+            "Rata-rata Score",
             dec(avg_d),
             (f"{'Lebih tinggi' if diff >= 0 else 'Lebih rendah'} {dec(abs(diff))} dari rata-rata MAL" if diff is not None else "-"),
             GREEN,
             False,
+            "MAL",
         ),
     ])
 

@@ -6,9 +6,9 @@ def render():
     cand = d["cand"]
 
     hero(
-        "Seleksi dan Rincian Kandidat",
         "Kandidat Manhwa untuk Lisensi",
         "Saring kandidat manhwa berdasarkan genre, status Webtoon, dan score minimum MAL, lalu periksa tabel dan rincian lintas platform.",
+        art="spark",
     )
 
     genres = sorted({
@@ -51,10 +51,10 @@ def render():
 
     scored = [x["score"] for x in r if x["score"] is not None]
     kpi_cards([
-        ("Kandidat Memenuhi Filter (MAL)", n(len(r)), f"Dari {n(len(cand))} total manhwa MAL", BLUE, True),
-        ("Rata-rata Score (MAL)", dec(sum(scored) / len(scored)) if scored else "-", f"Filter minimum {dec(min_score)}", GREEN, False),
-        ("Total Members (MAL)", compact(sum(x["members"] or 0 for x in r)), "Akumulasi kandidat terfilter", AMBER, False),
-        ("Subscriber (Webtoon)", compact(sum(x["webtoon_subscribers"] or 0 for x in r)), "Total pembaca di Webtoon", ACCENT, False),
+        ("Kandidat Memenuhi Filter", n(len(r)), f"Dari {n(len(cand))} total manhwa MAL", BLUE, True, "MAL"),
+        ("Rata-rata Score", dec(sum(scored) / len(scored)) if scored else "-", f"Filter minimum {dec(min_score)}", GREEN, False, "MAL"),
+        ("Total Members", compact(sum(x["members"] or 0 for x in r)), "Akumulasi kandidat terfilter", AMBER, False, "MAL"),
+        ("Subscriber", compact(sum(x["webtoon_subscribers"] or 0 for x in r)), "Total pembaca di Webtoon", ACCENT, False, "Webtoon"),
     ])
 
     if not r:
@@ -116,19 +116,19 @@ def render():
         st.markdown(f'<div class="psub">Genre MAL: <b>{row["genres"] or "-"}</b></div>', unsafe_allow_html=True)
         a, b = st.columns(2)
         with a:
-            st.markdown('<div class="psub"><b>Statistik MyAnimeList (MAL)</b></div>', unsafe_allow_html=True)
+            st.markdown('<div class="psub"><span class="src-pill src-mal">MyAnimeList (MAL)</span></div>', unsafe_allow_html=True)
             kpi_cards([
-                ("Score (MAL)", dec(row["score"]), f"{n(row['scored_by'])} penilai", GREEN, False),
-                ("Members (MAL)", compact(row["members"]), "Pembaca MAL", BLUE, False),
-                ("Favorited (MAL)", compact(row["favorited"]), "Difavoritkan di MAL", AMBER, False),
+                ("Score", dec(row["score"]), f"{n(row['scored_by'])} penilai", GREEN, False, "MAL"),
+                ("Members", compact(row["members"]), "Pembaca MAL", BLUE, False, "MAL"),
+                ("Favorited", compact(row["favorited"]), "Difavoritkan di MAL", AMBER, False, "MAL"),
             ])
         with b:
-            st.markdown('<div class="psub"><b>Statistik Webtoon Originals</b></div>', unsafe_allow_html=True)
+            st.markdown('<div class="psub"><span class="src-pill src-wt">Webtoon Originals</span></div>', unsafe_allow_html=True)
             if row["in_webtoon_flag"]:
                 kpi_cards([
-                    ("Subscribers (Webtoon)", compact(row["webtoon_subscribers"]), "Pelanggan Webtoon", ACCENT, True),
-                    ("Views (Webtoon)", compact(row["webtoon_views"]), "Total tayangan", BLUE_MID, False),
-                    ("Likes (Webtoon)", compact(row["webtoon_likes"]), f"Status {row['webtoon_status']}", GREEN, False),
+                    ("Subscribers", compact(row["webtoon_subscribers"]), "Pelanggan Webtoon", ACCENT, True, "Webtoon"),
+                    ("Views", compact(row["webtoon_views"]), "Total tayangan", BLUE_MID, False, "Webtoon"),
+                    ("Likes", compact(row["webtoon_likes"]), f"Status {row['webtoon_status']}", GREEN, False, "Webtoon"),
                 ])
             else:
                 st.info("Judul ini belum ditemukan di Webtoon Originals.")
