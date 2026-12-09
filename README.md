@@ -4,6 +4,7 @@ Proyek UAS Business Intelligence (jalur MTI). KomikNusa adalah platform komik be
 
 - Dashboard (Streamlit): https://komiknusa-dashboard-v2.streamlit.app/
 - Kuesioner SUS v1: https://docs.google.com/forms/d/e/1FAIpQLSchFzIl8a86WfH8nUfk2FodLRFWfxHswDV-eMkQ7EDQY_SSQw/viewform
+- Kuesioner SUS v2: https://docs.google.com/forms/d/e/1FAIpQLSezjs31QNznX0Ucc-xNgvkVytnW5T5R-c1DWsvHXg0f1nb2Qw/viewform
 
 ## Arsitektur
 
