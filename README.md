@@ -39,4 +39,4 @@ Isi koneksi `bi_reader` pada `.streamlit/secrets.toml` (lihat `secrets.toml.exam
 
 ## Evaluasi SUS
 
-Dashboard v1 diuji pada 19 responden dengan skor SUS rata-rata 64,34 (kategori marginal). Temuan utama: kontras sidebar, navigasi kurang menonjol, sumber data pada KPI tidak jelas, dan detail judul sulit dibuka. Perbaikan dilakukan pada dashboard v2.
+Dashboard v1 diuji pada 20 responden dengan skor SUS rata-rata 63,4 (kategori marginal). Temuan utama: kontras sidebar, navigasi kurang menonjol, sumber data pada KPI tidak jelas, dan detail judul sulit dibuka. Setelah perbaikan pada dashboard v2, evaluasi ulang pada 20 responden berpasangan menghasilkan skor SUS rata-rata 79,5 (kategori acceptable, naik 16,1 poin).
