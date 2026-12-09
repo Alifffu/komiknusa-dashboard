@@ -8,6 +8,7 @@ Konfigurasi (host, user, password, lokasi file) dibaca dari file .env (lihat .en
 """
 import os
 import re
+import signal
 import sys
 import shutil
 import logging
@@ -20,6 +21,11 @@ from pathlib import Path
 import pandas as pd
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+
+def _sigterm_handler(*_):
+    raise KeyboardInterrupt()
+
+signal.signal(signal.SIGTERM, _sigterm_handler)
 
 BASE = Path(__file__).resolve().parent
 RUN_TS = datetime.now()
@@ -651,6 +657,10 @@ def main() -> int:
         finish_run(eng, run_id, "FAILED", str(e)[:500])
         notify(f"[KomikNusa ETL] GAGAL di tahap {stage}", f"{type(e).__name__}: {e}\nLog: {LOG_FILE}")
         return 1
+    except KeyboardInterrupt:
+        log.error("ETL dihentikan manual di tahap %s", stage)
+        finish_run(eng, run_id, "FAILED", f"Dihentikan manual di tahap {stage}")
+        return 130
 
 
 if __name__ == "__main__":
