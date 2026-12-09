@@ -2,7 +2,7 @@
 
 Proyek UAS Business Intelligence (jalur MTI). KomikNusa adalah platform komik berbayar per chapter (perusahaan fiktif) yang perlu memutuskan manhwa mana yang dilisensi. Proyek ini membangun data warehouse dari data MyAnimeList dan Webtoon Originals, lalu menyajikannya dalam dashboard untuk tim akuisisi konten.
 
-- Dashboard (Streamlit): https://komiknusa-dashboard.streamlit.app/
+- Dashboard (Streamlit): https://komiknusa-dashboard-v2.streamlit.app/
 - Kuesioner SUS v1: https://docs.google.com/forms/d/e/1FAIpQLSchFzIl8a86WfH8nUfk2FodLRFWfxHswDV-eMkQ7EDQY_SSQw/viewform
 
 ## Arsitektur
@@ -10,7 +10,7 @@ Proyek UAS Business Intelligence (jalur MTI). KomikNusa adalah platform komik be
 Excel (MAL 13.177 judul, Webtoon 2.187 judul) -> `stg` (Bronze) -> `dw` (Silver, galaxy schema, SCD tipe 1) -> `mart` (Gold, materialized view) -> Dashboard Streamlit.
 
 - Database: PostgreSQL 17 di Neon (cloud).
-- ETL: Python (extract, 13 aturan transformasi, load, refresh mart, 24 validasi). Hasil validasi terakhir: 24 PASS, 0 FAIL (`docs/validasi_etl_20261202.txt`).
+- ETL: Python 3.11 (extract, 13 aturan transformasi, load, refresh mart, 24 validasi). Hasil validasi terakhir: 24 PASS, 0 FAIL (`docs/validasi_etl_20261202.txt`).
 - RBAC: `etl_user` (semua skema) dan `bi_reader` (hanya SELECT pada skema `mart`). Dashboard memakai `bi_reader`.
 
 ## Struktur repositori
@@ -23,7 +23,7 @@ Excel (MAL 13.177 judul, Webtoon 2.187 judul) -> `stg` (Bronze) -> `dw` (Silver,
 | `komiknusa_dashboard_v1/` | Dashboard versi 1 (sebelum evaluasi SUS) |
 | `komiknusa_dashboard_v2/` | Dashboard versi 2 (setelah perbaikan berdasarkan SUS) |
 | `docs/` | Hasil validasi ETL dan kamus data |
-| `docs/mti/` | Skrip pembuat kuesioner SUS (Google Apps Script) dan hasil SUS v1 |
+| `docs/mti/` | Skrip pembuat kuesioner SUS (Google Apps Script) dan hasil SUS v1 & v2 |
 | `.streamlit/config.toml` | Pengaturan tema (satu tema terang) |
 
 ## Menjalankan ETL
